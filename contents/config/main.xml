@@ -101,11 +101,16 @@
     </entry>
 
     <entry name="showRecentDocs" type="Bool">
-      <default>true</default>
+      <default>false</default>
     </entry>
 
     <entry name="showRecentApps" type="Bool">
-      <default>false</default>
+      <default>true</default>
+    </entry>
+
+    <entry name="recentOrdering" type="Int">
+      <default>1</default>
+      <label>Order of the home page app strip: 0 = most recent, 1 = most used</label>
     </entry>
 
     <entry name="enableShellRunner" type="Bool">
@@ -130,29 +135,9 @@
       <default>false</default>
     </entry>
 
-    <entry name="showWeather" type="Bool">
-      <default>false</default>
-      <label>Show weather widget on home page</label>
-    </entry>
-
-    <entry name="weatherLocation" type="Int">
-      <default>0</default>
-      <label>Weather location preset</label>
-    </entry>
-
-    <entry name="weatherLatitude" type="Double">
-      <default>48.8566</default>
-      <label>Weather location latitude</label>
-    </entry>
-
-    <entry name="weatherLongitude" type="Double">
-      <default>2.3522</default>
-      <label>Weather location longitude</label>
-    </entry>
-
-    <entry name="lastUpdateCheckTime" type="Int">
-      <default>0</default>
-      <label>Timestamp of last update check</label>
+    <entry name="terminalCommand" type="String">
+      <default>command -v kitty >/dev/null 2>&amp;1 &amp;&amp; exec kitty || exec konsole</default>
+      <label>Command run by the footer Terminal button</label>
     </entry>
 
     <entry name="appLaunchCounts" type="String">

@@ -32,8 +32,6 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.kitemmodels 1.0 as KItemModels
 import org.kde.coreaddons 1.0 as KCoreAddons
-import "." as CustomUI
-import "code/UpdateChecker.js" as UpdateChecker
 
 PlasmaCore.Dialog {
     id: root
@@ -108,21 +106,6 @@ PlasmaCore.Dialog {
             rootItem.loadLaunchCounts();
             if (Plasmoid.configuration.allAppsViewMode === 2) {
                 ensureCategoryModel();
-            }
-            if (weatherCard) {
-                weatherCard.updateWeather();
-            }
-            // Trigger periodic background update check (throttled to once per 24 hours)
-            if (UpdateChecker.shouldCheckForUpdates(Plasmoid.configuration)) {
-                UpdateChecker.checkForUpdates("1.3", function(result) {
-                    if (result.success) {
-                        UpdateChecker.recordLastCheckTime(Plasmoid.configuration);
-                        if (result.updateAvailable) {
-                            console.log("Update available: " + result.latestVersion);
-                            // Could trigger a subtle notification here
-                        }
-                    }
-                });
             }
         } else {
             view.currentIndex = 0;
@@ -653,7 +636,7 @@ PlasmaCore.Dialog {
                 rightMargin: Kirigami.Units.gridUnit
             }
             focus: true
-            placeholderText: i18n("Type here to search ...")
+            placeholderText: i18n("Search...")
             topPadding: 10
             bottomPadding: 10
             leftPadding: Kirigami.Units.gridUnit + Kirigami.Units.iconSizes.small
@@ -661,8 +644,8 @@ PlasmaCore.Dialog {
             font.pointSize: Kirigami.Theme.defaultFont.pointSize
 
             background: Rectangle {
-                color: Kirigami.Theme.backgroundColor
-                radius: 20
+                color: colorWithAlpha(Kirigami.Theme.textColor, 0.08)
+                radius: height / 2
                 border.width: 1
                 border.color: colorWithAlpha(Kirigami.Theme.textColor, 0.05)
             }
@@ -925,28 +908,12 @@ PlasmaCore.Dialog {
                     id: topRow
                     width: parent.width
 
-                    Column {
-                        spacing: 0
+                    Text {
+                        text: i18n("Pinned")
+                        color: Kirigami.Theme.textColor
+                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
+                        font.weight: Font.Bold
                         Layout.alignment: Qt.AlignVCenter
-
-                        PlasmaExtras.Heading {
-                            id: headLabelGreeting
-                            color: colorWithAlpha(Kirigami.Theme.textColor, 0.9)
-                            level: 5
-                            font.weight: Font.Bold
-                            text: {
-                                var first = menuUser.fullName.split(" ")[0];
-                                return first.length > 0
-                                    ? rootItem.timeGreeting + ", " + first
-                                    : rootItem.timeGreeting;
-                            }
-                        }
-
-                        Text {
-                            text: i18n("Pinned")
-                            color: colorWithAlpha(Kirigami.Theme.textColor, 0.45)
-                            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.8
-                        }
                     }
 
                     Item {
@@ -968,7 +935,7 @@ PlasmaCore.Dialog {
 
                     AToolButton {
                         id: butttonActionAllApps
-                        flat: false
+                        flat: true
                         iconName: "go-next"
                         text: i18n("All apps")
                         buttonHeight: 25
@@ -1252,12 +1219,6 @@ PlasmaCore.Dialog {
                     }
                 }
 
-                // ── Weather Card ────────────────────────────────────────────────
-                CustomUI.WeatherCard {
-                    id: weatherCard
-                    width: parent.width
-                }
-
                 // Fixed-height container so the menu never resizes when docs/recent-apps are toggled
                 Item {
                     id: docsContainer
@@ -1286,19 +1247,12 @@ PlasmaCore.Dialog {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: Kirigami.Units.smallSpacing / 2
 
-                            Kirigami.Icon {
-                                id: recentAppsHeaderIcon
-                                source: 'view-history'
-                                anchors.verticalCenter: parent.verticalCenter
-                                implicitHeight: Kirigami.Units.iconSizes.smallMedium
-                                implicitWidth: Kirigami.Units.iconSizes.smallMedium
-                            }
-
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: rootItem.contextLabel
-                                color: root.colorWithAlpha(Kirigami.Theme.textColor, 0.55)
-                                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.78
+                                text: Plasmoid.configuration.recentOrdering === 1 ? i18n("Frequent") : i18n("Recent")
+                                color: Kirigami.Theme.textColor
+                                font.pointSize: Kirigami.Theme.defaultFont.pointSize
+                                font.weight: Font.Bold
                             }
                         }
 
@@ -2087,6 +2041,8 @@ PlasmaCore.Dialog {
                 anchors.leftMargin: Kirigami.Units.gridUnit
                 anchors.rightMargin: Kirigami.Units.gridUnit
                 onTabOut: searchField.forceActiveFocus()
+                onRunCommand: command => executable.exec(command)
+                onCloseRequested: root.visible = false
             }
         }
 

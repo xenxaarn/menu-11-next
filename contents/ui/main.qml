@@ -79,6 +79,7 @@ PlasmoidItem {
         showAllApps: true
         showRecentApps: true
         showRecentDocs: Plasmoid.configuration.showRecentDocs
+        recentOrdering: Plasmoid.configuration.recentOrdering
         showPowerSession: false
 
         onShowRecentAppsChanged: {

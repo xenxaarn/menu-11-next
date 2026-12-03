@@ -13,11 +13,11 @@ Rectangle{
     implicitHeight: buttonHeight
     implicitWidth: row.implicitWidth + (Kirigami.Units.mediumSpacing * 2)
 
-    border.width: mouseItem.containsMouse || focus || activeFocus  ? 2 : 1
+    border.width: flat ? 0 : (mouseItem.containsMouse || focus || activeFocus ? 2 : 1)
     border.color: Qt.rgba(0.5, 0.5, 0.5, 0.6) // Gray border always
 
     radius: 5
-    color: mouseItem.containsMouse ? Qt.rgba(0.7, 0.7, 0.7, 0.3) : Kirigami.Theme.backgroundColor
+    color: mouseItem.containsMouse ? Qt.rgba(0.7, 0.7, 0.7, 0.3) : (flat ? "transparent" : Kirigami.Theme.backgroundColor)
     
     smooth: true // Plasmoid.configuration.iconSmooth
     focus: true
