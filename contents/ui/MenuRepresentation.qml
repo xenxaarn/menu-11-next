@@ -885,7 +885,7 @@ PlasmaCore.Dialog {
             width: rootItem.widthComputed / 0.1
             height: (root.cellSizeHeight * Plasmoid.configuration.numberRows)
                   + (topRow.height * 2)
-                  + ((docsIconSize + Kirigami.Units.largeSpacing) * 5)
+                  + (Plasmoid.configuration.showRecentDocs ? (docsIconSize + Kirigami.Units.largeSpacing) * 5 : 0)
                   + (3 * Kirigami.Units.largeSpacing)
                   + Kirigami.Units.gridUnit
                   + Kirigami.Units.largeSpacing * 2
@@ -1229,9 +1229,11 @@ PlasmaCore.Dialog {
                         : 0
 
                     height: recentAppsStripHeight
-                          + butttonActionAllApps.implicitHeight
-                          + Kirigami.Units.largeSpacing * 2
-                          + (docsIconSize + Kirigami.Units.largeSpacing * 2) * 3
+                          + (Plasmoid.configuration.showRecentDocs
+                             ? butttonActionAllApps.implicitHeight
+                               + Kirigami.Units.largeSpacing * 2
+                               + (docsIconSize + Kirigami.Units.largeSpacing * 2) * 3
+                             : 0)
 
                     // Recently opened apps — horizontal icon strip
                     Item {
