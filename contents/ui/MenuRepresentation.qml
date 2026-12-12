@@ -43,6 +43,9 @@ PlasmaCore.Dialog {
             return PlasmaCore.Types.Floating;
         else if (Plasmoid.configuration.displayPosition === 2)
             return PlasmaCore.Types.BottomEdge;
+        else if (Plasmoid.location === PlasmaCore.Types.BottomEdge)
+            // Floating keeps all borders, so the corners stay rounded like the panel's
+            return PlasmaCore.Types.Floating;
         else
             return Plasmoid.location;
     }
@@ -176,8 +179,11 @@ PlasmaCore.Dialog {
         } else if (Plasmoid.location === PlasmaCore.Types.BottomEdge) {
             horizMidPoint = screen.x + (screen.width / 2);
             appletTopLeft = parent.mapToGlobal(0, 0);
-            x = (appletTopLeft.x < horizMidPoint) ? screen.x + offset : (screen.x + screen.width) - width - offset;
-            y = screen.y + screen.height - height - offset - panelSvg.margins.top;
+            x = (appletTopLeft.x < horizMidPoint)
+                ? appletTopLeft.x - panelSvg.margins.left
+                : appletTopLeft.x + parent.width + panelSvg.margins.right - width;
+            x = Math.max(screen.x, Math.min(x, screen.x + screen.width - width));
+            y = appletTopLeft.y - height - Kirigami.Units.largeSpacing;
         } else if (Plasmoid.location === PlasmaCore.Types.TopEdge) {
             horizMidPoint = screen.x + (screen.width / 2);
             var appletBottomLeft = parent.mapToGlobal(0, parent.height);
